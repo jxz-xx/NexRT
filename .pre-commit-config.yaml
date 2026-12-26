@@ -1,0 +1,21 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.6
+    hooks:
+      - id: ruff-check
+        types_or: [python, pyi]
+      - id: ruff-format
+        types_or: [python, pyi]
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v21.1.2
+    hooks:
+      - id: clang-format
+        types_or: [c, c++, cuda]
+        exclude: ^nexrt/models/.*/kernels/vendor/
+  - repo: local
+    hooks:
+      - id: nexrt-repo-hygiene
+        name: NexRT open-source hygiene check
+        entry: python3 tools/check_repo_hygiene.py
+        language: system
+        pass_filenames: false

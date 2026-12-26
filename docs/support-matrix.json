@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "nexrt_version": "0.4.0",
+  "models": [
+    {
+      "slug": "nex_n2_5_pro",
+      "display_name": "Nex-N2.5-Pro",
+      "package": "nexrt.models.nex_n2_5_pro",
+      "readme": "nexrt/models/nex_n2_5_pro/README.md",
+      "runbook": ".claude/skills/run-nexrt/models/nex_n2_5_pro.md",
+      "precision": "FP8 (128x128 block scales)",
+      "checkpoint_env": ["NEXRT_MODEL_DIR"],
+      "auxiliary_env": ["NEXRT_LAYERS_DIR", "NEXRT_MTP_MODEL_DIR", "NEXRT_DFLASH_DIR"],
+      "hardware": {
+        "min_gpus": 8,
+        "tp_size": 8,
+        "compute_capabilities": ["9.0"],
+        "arch_flag": "sm_90a",
+        "supported_gpu_families": ["H100", "H200"],
+        "min_vram_gib_per_gpu": 76,
+        "requires_nvls": true,
+        "requires_ib_for_pd": false
+      },
+      "batch_sizes": [1],
+      "max_context": 262144,
+      "modes": ["bs1", "mtp_m4", "dflash_m8", "cp"],
+      "serving": {
+        "standalone_without_sglang": false,
+        "sglang_requirement": "upstream SGLang 0.5.15 (in-process prefill handoff primitives & offline state extractor; no custom HTTP server)"
+      },
+      "smoke_command": "torchrun --standalone --nproc-per-node=8 -m nexrt.models.nex_n2_5_pro.sglang_prefill.verify_weight_share"
+    },
+    {
+      "slug": "qwen3_5_35b_a3b",
+      "display_name": "Qwen3.5-35B-A3B",
+      "package": "nexrt.models.qwen3_5_35b_a3b",
+      "readme": "nexrt/models/qwen3_5_35b_a3b/README.md",
+      "runbook": ".claude/skills/run-nexrt/models/qwen3_5_35b_a3b.md",
+      "precision": "BF16",
+      "checkpoint_env": ["NEXRT_MODEL_DIR"],
+      "auxiliary_env": [],
+      "hardware": {
+        "min_gpus": 2,
+        "tp_size": 2,
+        "compute_capabilities": ["9.0"],
+        "arch_flag": "sm_90a",
+        "supported_gpu_families": ["H100", "H200"],
+        "min_vram_gib_per_gpu": 76,
+        "requires_nvls": true,
+        "requires_ib_for_pd": false
+      },
+      "batch_sizes": [1, 2, 3, 4],
+      "max_context": 262144,
+      "modes": ["standalone_bs1", "sglang_pool_bs1_to_4", "sglang_pool_mtp_m4"],
+      "serving": {
+        "standalone_without_sglang": true,
+        "sglang_requirement": "optional for DecodeEngine; live pool serving requires SGLang with --decode-backend nexrt"
+      },
+      "smoke_command": "torchrun --standalone --nproc_per_node=2 -m nexrt.models.qwen3_5_35b_a3b.decode_engine --chat --prompt \"What is the capital of France?\" --steps 64"
+    },
+    {
+      "slug": "deepseek_v4_flash",
+      "display_name": "DeepSeek-V4-Flash-0731",
+      "package": "nexrt.models.deepseek_v4_flash",
+      "readme": "nexrt/models/deepseek_v4_flash/README.md",
+      "runbook": ".claude/skills/run-nexrt/models/deepseek_v4_flash.md",
+      "precision": "MXFP4 routed / FP8 dense",
+      "checkpoint_env": ["NEXRT_DSV4_CKPT_DIR", "NEXRT_MODEL_DIR"],
+      "auxiliary_env": ["NEXRT_BUILD_DIR", "NEXRT_IPC_DIR", "NEXRT_FIXTURES", "NEXRT_OUT"],
+      "hardware": {
+        "min_gpus": 8,
+        "tp_size": 8,
+        "compute_capabilities": ["9.0"],
+        "arch_flag": "sm_90a",
+        "supported_gpu_families": ["H200"],
+        "min_vram_gib_per_gpu": 120,
+        "requires_nvls": true,
+        "requires_ib_for_pd": false
+      },
+      "batch_sizes": [1, 2, 3, 4],
+      "max_context": 262144,
+      "modes": ["dspark_m4", "dspark_m6", "dspark_m8", "causal_tree_m8", "adaptive_m4_m6_m8", "cp8_indexer"],
+      "serving": {
+        "standalone_without_sglang": false,
+        "sglang_requirement": "SGLang with DeepSeek-V4-Flash DSPARK + Humming W4A16 backend (CUDA IPC weight & KV bridge)"
+      },
+      "smoke_command": "torchrun --standalone --nproc-per-node=8 -m nexrt.models.deepseek_v4_flash.tools.check_dspark --fixture \"$NEXRT_FIXTURES/b1/m6/dsv4-dspark-fixture-8192\" --rows 6 --check-cache-state --output /tmp/nexrt-dsv4-check-b1m6"
+    },
+    {
+      "slug": "deepseek_v4_1_flash",
+      "display_name": "DeepSeek-V4.1-Flash-1017",
+      "package": "nexrt.models.deepseek_v4_1_flash",
+      "readme": "nexrt/models/deepseek_v4_1_flash/README.md",
+      "runbook": ".claude/skills/run-nexrt/models/deepseek_v4_1_flash.md",
+      "precision": "MXFP4 routed / FP8 dense",
+      "checkpoint_env": ["NEXRT_DSV41_CKPT_DIR", "MODEL_PATH", "NEXRT_MODEL_DIR"],
+      "auxiliary_env": ["NEXRT_BUILD_DIR"],
+      "hardware": {
+        "min_gpus": 8,
+        "tp_size": 8,
+        "compute_capabilities": ["9.0"],
+        "arch_flag": "sm_90a",
+        "supported_gpu_families": ["H200"],
+        "min_vram_gib_per_gpu": 120,
+        "requires_nvls": true,
+        "requires_ib_for_pd": true
+      },
+      "batch_sizes": [1, 2, 3, 4],
+      "max_context": 262144,
+      "modes": ["dspark_linear_m6", "dspark_tree_n6", "dspark_tree_n8", "cp8_indexer", "pd_disagg", "rail_striped_rdma", "colocated_vmm"],
+      "serving": {
+        "standalone_without_sglang": false,
+        "sglang_requirement": "unmodified upstream SGLang commit c9784ff0aa (+ mooncake-transfer-engine==0.3.14, sglang-router==0.3.2 for multi-node PD)"
+      },
+      "smoke_command": "python3 -m torch.distributed.run --standalone --nproc_per_node=8 -m nexrt.models.deepseek_v4_1_flash.tests.test_tree_verify"
+    }
+  ]
+}
